@@ -1,0 +1,67 @@
+# One-command local stack: `docker compose up --build` brings up MySQL, Redis and
+# the API. The app waits for both stores to be healthy before starting, and runs
+# AutoMigrate on boot, so no manual database setup is required.
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: contenthub-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: contenthub
+      MYSQL_USER: contenthub
+      MYSQL_PASSWORD: contenthub
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: contenthub-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build: .
+    container_name: contenthub-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      APP_ENV: development
+      APP_PORT: 8080
+      APP_LOG_LEVEL: info
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: contenthub
+      MYSQL_PASSWORD: contenthub
+      MYSQL_DATABASE: contenthub
+      REDIS_ADDR: redis:6379
+      JWT_SECRET: local-dev-secret-change-me
+      JWT_ACCESS_TTL: 15m
+      JWT_REFRESH_TTL: 168h
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:

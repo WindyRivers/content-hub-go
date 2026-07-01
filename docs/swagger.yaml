@@ -1,0 +1,798 @@
+basePath: /api/v1
+definitions:
+  github_com_WindyRivers_content-hub-go_internal_dto.CommentResponse:
+    properties:
+      author:
+        $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.UserResponse'
+      content:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      parent_id:
+        type: integer
+      post_id:
+        type: integer
+      replies:
+        description: one level of replies, nil for replies themselves
+        items:
+          $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.CommentResponse'
+        type: array
+    type: object
+  github_com_WindyRivers_content-hub-go_internal_dto.CreateCommentRequest:
+    properties:
+      content:
+        maxLength: 1000
+        minLength: 1
+        type: string
+      parent_id:
+        type: integer
+    required:
+    - content
+    type: object
+  github_com_WindyRivers_content-hub-go_internal_dto.CreatePostRequest:
+    properties:
+      content:
+        maxLength: 20000
+        type: string
+      images:
+        items:
+          type: string
+        maxItems: 9
+        type: array
+      tags:
+        items:
+          type: string
+        maxItems: 10
+        type: array
+      title:
+        maxLength: 255
+        minLength: 1
+        type: string
+    required:
+    - content
+    - title
+    type: object
+  github_com_WindyRivers_content-hub-go_internal_dto.CursorPage-github_com_WindyRivers_content-hub-go_internal_dto_CommentResponse:
+    properties:
+      has_more:
+        type: boolean
+      items:
+        items:
+          $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.CommentResponse'
+        type: array
+      next_cursor:
+        type: string
+    type: object
+  github_com_WindyRivers_content-hub-go_internal_dto.CursorPage-github_com_WindyRivers_content-hub-go_internal_dto_PostResponse:
+    properties:
+      has_more:
+        type: boolean
+      items:
+        items:
+          $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.PostResponse'
+        type: array
+      next_cursor:
+        type: string
+    type: object
+  github_com_WindyRivers_content-hub-go_internal_dto.LoginRequest:
+    properties:
+      account:
+        description: Account may be either the username or the email.
+        type: string
+      password:
+        type: string
+    required:
+    - account
+    - password
+    type: object
+  github_com_WindyRivers_content-hub-go_internal_dto.PostResponse:
+    properties:
+      author:
+        $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.UserResponse'
+      comment_count:
+        type: integer
+      content:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: integer
+      images:
+        items:
+          type: string
+        type: array
+      like_count:
+        type: integer
+      liked:
+        description: whether the requesting user liked it
+        type: boolean
+      tags:
+        items:
+          type: string
+        type: array
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  github_com_WindyRivers_content-hub-go_internal_dto.RefreshRequest:
+    properties:
+      refresh_token:
+        type: string
+    required:
+    - refresh_token
+    type: object
+  github_com_WindyRivers_content-hub-go_internal_dto.RegisterRequest:
+    properties:
+      email:
+        type: string
+      password:
+        maxLength: 72
+        minLength: 6
+        type: string
+      username:
+        maxLength: 32
+        minLength: 3
+        type: string
+    required:
+    - email
+    - password
+    - username
+    type: object
+  github_com_WindyRivers_content-hub-go_internal_dto.UpdatePostRequest:
+    properties:
+      content:
+        maxLength: 20000
+        type: string
+      images:
+        items:
+          type: string
+        maxItems: 9
+        type: array
+      tags:
+        items:
+          type: string
+        maxItems: 10
+        type: array
+      title:
+        maxLength: 255
+        minLength: 1
+        type: string
+    type: object
+  github_com_WindyRivers_content-hub-go_internal_dto.UpdateProfileRequest:
+    properties:
+      avatar_url:
+        maxLength: 512
+        type: string
+      bio:
+        maxLength: 512
+        type: string
+    type: object
+  github_com_WindyRivers_content-hub-go_internal_dto.UserResponse:
+    properties:
+      avatar_url:
+        type: string
+      bio:
+        type: string
+      created_at:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      username:
+        type: string
+    type: object
+  github_com_WindyRivers_content-hub-go_pkg_jwt.TokenPair:
+    properties:
+      access_token:
+        type: string
+      expires_in:
+        description: access token lifetime in seconds
+        type: integer
+      refresh_token:
+        type: string
+    type: object
+  github_com_WindyRivers_content-hub-go_pkg_response.Code:
+    enum:
+    - 0
+    - 40000
+    - 40100
+    - 40300
+    - 40400
+    - 40900
+    - 42900
+    - 50000
+    - 40001
+    - 40901
+    - 40101
+    - 40102
+    - 40401
+    - 40402
+    - 40002
+    type: integer
+    x-enum-varnames:
+    - CodeOK
+    - CodeBadRequest
+    - CodeUnauthorized
+    - CodeForbidden
+    - CodeNotFound
+    - CodeConflict
+    - CodeTooManyReqs
+    - CodeInternal
+    - CodeValidation
+    - CodeUserExists
+    - CodeInvalidCred
+    - CodeTokenInvalid
+    - CodePostNotFound
+    - CodeCommentNotFound
+    - CodeSelfFollow
+  github_com_WindyRivers_content-hub-go_pkg_response.Envelope:
+    properties:
+      code:
+        $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Code'
+      data: {}
+      message:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: 'A lightweight Zhihu/Xiaohongshu-style content platform: users, posts,
+    likes, comments and follows, backed by MySQL + Redis.'
+  title: ContentHub API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: login payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_jwt.TokenPair'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      summary: Log in and receive a JWT token pair
+      tags:
+      - users
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: refresh payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_jwt.TokenPair'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      summary: Exchange a refresh token for a new token pair
+      tags:
+      - users
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: registration payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.UserResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      summary: Register a new account
+      tags:
+      - users
+  /healthz:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Liveness probe
+      tags:
+      - health
+  /posts:
+    get:
+      parameters:
+      - description: opaque cursor from the previous page
+        in: query
+        name: cursor
+        type: string
+      - description: page size (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.CursorPage-github_com_WindyRivers_content-hub-go_internal_dto_PostResponse'
+              type: object
+      summary: Global latest feed (cursor paginated)
+      tags:
+      - posts
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: post payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.CreatePostRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.PostResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Publish a new post
+      tags:
+      - posts
+  /posts/{id}:
+    delete:
+      parameters:
+      - description: post id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Delete one of your posts
+      tags:
+      - posts
+    get:
+      parameters:
+      - description: post id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.PostResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      summary: Get a post's detail (cache-aside, live counts)
+      tags:
+      - posts
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: post id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: fields to update
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.UpdatePostRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.PostResponse'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Edit one of your posts
+      tags:
+      - posts
+  /posts/{id}/comments:
+    get:
+      parameters:
+      - description: post id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: opaque cursor from the previous page
+        in: query
+        name: cursor
+        type: string
+      - description: page size (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.CursorPage-github_com_WindyRivers_content-hub-go_internal_dto_CommentResponse'
+              type: object
+      summary: List a post's comments with replies (cursor paginated)
+      tags:
+      - interactions
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: post id
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: comment payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.CreateCommentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.CommentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Comment on a post or reply to a comment (two levels)
+      tags:
+      - interactions
+  /posts/{id}/like:
+    delete:
+      parameters:
+      - description: post id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Remove your like from a post (idempotent)
+      tags:
+      - interactions
+    post:
+      parameters:
+      - description: post id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Like a post (idempotent)
+      tags:
+      - interactions
+  /posts/following:
+    get:
+      parameters:
+      - description: opaque cursor from the previous page
+        in: query
+        name: cursor
+        type: string
+      - description: page size (default 20, max 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.CursorPage-github_com_WindyRivers_content-hub-go_internal_dto_PostResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Feed of posts from users you follow (cursor paginated)
+      tags:
+      - posts
+  /readyz:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "503":
+          description: Service Unavailable
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Readiness probe (checks MySQL + Redis)
+      tags:
+      - health
+  /users/{id}:
+    get:
+      parameters:
+      - description: user id
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.UserResponse'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      summary: Get a user's public profile by id
+      tags:
+      - users
+  /users/{id}/follow:
+    delete:
+      parameters:
+      - description: user id to unfollow
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Unfollow a user
+      tags:
+      - users
+    post:
+      parameters:
+      - description: user id to follow
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Follow a user
+      tags:
+      - users
+  /users/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.UserResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+      security:
+      - BearerAuth: []
+      summary: Get the current authenticated user
+      tags:
+      - users
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: profile fields
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.UpdateProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_WindyRivers_content-hub-go_pkg_response.Envelope'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_WindyRivers_content-hub-go_internal_dto.UserResponse'
+              type: object
+      security:
+      - BearerAuth: []
+      summary: Update the current user's profile
+      tags:
+      - users
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer" followed by a space and the JWT access token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
