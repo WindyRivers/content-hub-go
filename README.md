@@ -2,7 +2,35 @@
 
 > A lightweight Zhihu / Xiaohongshu-style content platform backend, written in Go.
 
-**Summary.** ContentHub is a read-heavy content service where users register, publish text+image posts, follow each other, like, and comment. It is built as a clean three-layer Go application (handler → service → repository) on top of **MySQL** (durable store) and **Redis** (hot-path cache, counters, and rate limiting). The design deliberately targets the classic content-feed workload — many reads, fewer writes — and demonstrates the caching, pagination, and consistency patterns a production content backend needs. The whole stack (MySQL + Redis + the API) starts with a single `docker compose up`, and the service layer ships with a 77% unit-test suite including a concurrent-like idempotency test. It is Project 1 of a larger content-platform suite; later projects add a distributed moderation pipeline, an LLM moderation agent, observability, and a Java risk/gateway service.
+**Summary.** ContentHub is a read-heavy content service where users register, publish text+image posts, follow each other, like, and comment. It is built as a clean three-layer Go application (handler → service → repository) on top of **MySQL** (durable store) and **Redis** (hot-path cache, counters, and rate limiting). The design deliberately targets the classic content-feed workload — many reads, fewer writes — and demonstrates the caching, pagination, and consistency patterns a production content backend needs. The whole stack (MySQL + Redis + the API) starts with a single `docker compose up`, and the service layer ships with a 77% unit-test suite including a concurrent-like idempotency test. It is **Project 1** of a four-project backend suite; later projects turn this publish flow into a distributed moderation pipeline, add observability, and add a Java risk-control service + gateway.
+
+> Author: **Zhao Songyan (WindyRivers)** · sole author of all four projects.
+
+---
+
+## Backend portfolio — how the four projects relate
+
+This repo is **Project 1** of a four-project backend suite built around one connected business line — a content platform plus the moderation system that governs it. Each project is its own repository and runs independently; together they tell a single, product-minded story.
+
+| # | Project | Stack | Repo |
+|---|---------|-------|------|
+| **1** | **ContentHub** — content platform (publish / feed / social) | Go, Gin, GORM, MySQL, Redis, JWT | **← this repo** |
+| 2 | ModeratePipe — distributed moderation pipeline | Go, gRPC, Kafka, Redis, MySQL | [moderate-pipe](https://github.com/WindyRivers/moderate-pipe) |
+| 3 | ObserveStack — observability & reliability | Prometheus, Grafana, pprof, k6 | [observe-stack](https://github.com/WindyRivers/observe-stack) |
+| 4 | GuardGate — Java risk service + API gateway | Java 17, Spring Boot 3, Spring Cloud Alibaba, gRPC | [guard-gate](https://github.com/WindyRivers/guard-gate) |
+
+```mermaid
+flowchart LR
+    P1["1 · ContentHub<br/>content platform"] -->|publish flow evolves into| P2["2 · ModeratePipe<br/>async moderation"]
+    P2 -->|instrumented & monitored by| P3["3 · ObserveStack<br/>metrics · dashboards · load tests"]
+    P2 -->|risk gRPC + Kafka, fronted by| P4["4 · GuardGate<br/>Java risk service + gateway"]
+```
+
+- **ContentHub → ModeratePipe:** Project 2 takes *this* project's synchronous "publish a post" flow and turns it into an asynchronous, independently-scaled moderation pipeline (Kafka + gRPC).
+- **ModeratePipe → ObserveStack:** Project 3 is the observability layer over Project 2's services (Prometheus / Grafana / k6 / pprof).
+- **ModeratePipe → GuardGate:** Project 4 adds a **Java** risk-control service (consumes Project 2's Kafka topics, answers its Review Service over gRPC) plus a unified API gateway in front of the system — making the whole thing polyglot (Go + Java).
+
+Each project is independently deployable by design; the most integrated runnable demo is Project 2 + Project 4 together (GuardGate's `--profile full`).
 
 ---
 
