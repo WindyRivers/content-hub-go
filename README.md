@@ -258,9 +258,9 @@ content-hub/
 2. **Pipeline the feed count overlay.** The feed currently reads counts per post (an N+1 pattern on Redis, ~40 round-trips per page). Batch them into a single `MGET` / pipeline to cut feed latency substantially — the load-test caveat above quantifies the headroom.
 3. **Bloom filter for penetration.** Add a Bloom filter of existing post ids in front of the negative cache for O(1) memory when the invalid id space is large.
 4. **Feed fan-out / materialization.** For hot following-feeds, precompute per-user timelines (fan-out on write) or add a cache layer, instead of the current fan-in `WHERE user_id IN (...)` query.
-5. **Observability (Project 4 hook).** Export Prometheus metrics (request latency histograms, cache hit ratio, counter-sync lag) and add pprof endpoints and distributed tracing so the numbers above can be tracked in Grafana and regressions caught automatically.
+5. **Observability (Project 3 hook).** Export Prometheus metrics (request latency histograms, cache hit ratio, counter-sync lag) and add pprof endpoints and distributed tracing so the numbers above can be tracked in Grafana and regressions caught automatically.
 6. **Refresh-token revocation.** Maintain a server-side allowlist/denylist (in Redis) so refresh tokens can be revoked on logout or compromise, rather than relying solely on expiry.
 
 ---
 
-*Part of a five-project backend suite: **(1) ContentHub** → (2) distributed moderation pipeline → (3) LLM moderation agent → (4) observability & reliability → (5) Java risk service + gateway.*
+*Part of a four-project backend suite: **(1) ContentHub** → (2) distributed moderation pipeline → (3) observability & reliability → (4) Java risk service + gateway.*
