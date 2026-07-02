@@ -4,8 +4,6 @@
 
 **Summary.** ContentHub is a read-heavy content service where users register, publish text+image posts, follow each other, like, and comment. It is built as a clean three-layer Go application (handler → service → repository) on top of **MySQL** (durable store) and **Redis** (hot-path cache, counters, and rate limiting). The design deliberately targets the classic content-feed workload — many reads, fewer writes — and demonstrates the caching, pagination, and consistency patterns a production content backend needs. The whole stack (MySQL + Redis + the API) starts with a single `docker compose up`, and the service layer ships with a 77% unit-test suite including a concurrent-like idempotency test. It is **Project 1** of a four-project backend suite; later projects turn this publish flow into a distributed moderation pipeline, add observability, and add a Java risk-control service + gateway.
 
-> Author: **Zhao Songyan (WindyRivers)** · sole author of all four projects.
-
 ---
 
 ## Backend portfolio — how the four projects relate
